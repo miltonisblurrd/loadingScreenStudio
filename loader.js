@@ -1,178 +1,53 @@
-/**
- * Simple loader: bar + % go to 100%, then fade out. Uses setInterval (reliable on Webflow).
- */
 (function () {
-  'use strict';
+  if (window.__HPL__) return;
+  window.__HPL__ = 1;
+  var pl = ((location.pathname || '/').replace(/\/+$/, '') || '/').toLowerCase();
+  if (pl !== '/' && pl !== '/index.html') return;
 
-  var CONFIG = {
-    FILL_DURATION_MS: 1800,
-    HOLD_AT_100_MS: 250,
-    FADE_MS: 400,
-    TICK_MS: 32,
-    RUN_ONLY_ON_HOME: true,
-    HOME_PATHNAMES: ['/', '/index.html'],
-  };
+  var FILL = 1800;
+  var HOLD = 250;
+  var FADE = 400;
 
-  function normalizePathname() {
-    var p = location.pathname || '/';
-    if (p !== '/' && p.length > 1 && p.slice(-1) === '/') {
-      p = p.slice(0, -1);
-    }
-    return p || '/';
-  }
-
-  function isHomePath() {
-    if (!CONFIG.RUN_ONLY_ON_HOME) return true;
-    var current = normalizePathname().toLowerCase();
-    var list = CONFIG.HOME_PATHNAMES;
-    for (var i = 0; i < list.length; i++) {
-      var allowed = list[i];
-      if (typeof allowed !== 'string') continue;
-      var a = allowed.charAt(0) === '/' ? allowed : '/' + allowed;
-      if (a !== '/' && a.length > 1 && a.slice(-1) === '/') {
-        a = a.slice(0, -1);
-      }
-      if (current === a.toLowerCase()) return true;
-    }
-    return false;
-  }
-
-  if (!isHomePath()) return;
-
-  /** One run per full page load (new navigation clears `window`). Blocks duplicate embeds / re-entry. */
-  if (window.__HPL_INIT__) return;
-  window.__HPL_INIT__ = true;
-
-  function buildOverlay() {
-    var root = document.createElement('div');
-    root.id = 'honest-page-loader';
-    root.setAttribute('role', 'status');
-    root.setAttribute('aria-busy', 'true');
-    root.innerHTML =
-      '<div class="hpl__inner">' +
-      '<div class="hpl__percent"><span class="hpl__value" id="hpl-loader-pct" aria-live="polite">1</span><span class="hpl__suffix">%</span></div>' +
-      '<p class="hpl__hint">Loading</p>' +
-      '</div>' +
-      '<div class="hpl__bar-wrap" aria-hidden="true"><div class="hpl__bar" id="hpl-loader-bar"></div></div>';
-    return root;
-  }
-
-  function whenBodyReady(fn) {
-    var fired = false;
-    var mo = null;
-    function cleanup() {
-      document.removeEventListener('DOMContentLoaded', onDC);
-      if (mo) {
-        try {
-          mo.disconnect();
-        } catch (e) {}
-        mo = null;
-      }
-    }
-    function run() {
-      if (fired || !document.body) return;
-      fired = true;
-      cleanup();
-      fn();
-    }
-    function onDC() {
-      run();
-    }
-    if (document.body) {
-      run();
+  function init() {
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', init);
       return;
     }
-    mo = new MutationObserver(function () {
-      if (document.body) run();
-    });
-    mo.observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener('DOMContentLoaded', onDC, false);
-  }
-
-  var removed = false;
-  var tickTimer = 0;
-  var safetyTimer = 0;
-  var overlay;
-  var valueEl;
-  var barEl;
-  var bodyPrevOverflow = '';
-  var t0 = 0;
-
-  function applyProgressUI(n) {
-    var s = String(Math.max(0, Math.min(100, n)));
-    if (valueEl) valueEl.textContent = s;
-    if (barEl) barEl.style.width = s + '%';
-  }
-
-  function tearDown() {
-    if (removed) return;
-    removed = true;
-    if (tickTimer) {
-      window.clearInterval(tickTimer);
-      tickTimer = 0;
-    }
-    if (safetyTimer) {
-      window.clearTimeout(safetyTimer);
-      safetyTimer = 0;
-    }
-    if (!overlay || !overlay.parentNode) {
-      document.body.style.overflow = bodyPrevOverflow;
-      return;
-    }
-    var fade = CONFIG.FADE_MS + 'ms';
-    overlay.style.transitionProperty = 'opacity';
-    overlay.style.transitionDuration = fade;
-    overlay.style.transitionTimingFunction = 'ease-out';
-    overlay.classList.add('is-done');
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        if (overlay && overlay.parentNode) {
-          overlay.style.opacity = '0';
-        }
-      });
-    });
-    window.setTimeout(function () {
-      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
-      document.body.style.overflow = bodyPrevOverflow;
-    }, CONFIG.FADE_MS + 80);
-  }
-
-  function easeOutQuad(t) {
-    return 1 - (1 - t) * (1 - t);
-  }
-
-  function tick() {
-    if (removed) return;
-    var elapsed = Date.now() - t0;
-    var fill = CONFIG.FILL_DURATION_MS;
-    var hold = CONFIG.HOLD_AT_100_MS;
-
-    if (elapsed < fill) {
-      var p = easeOutQuad(elapsed / fill);
-      var v = 1 + p * 99;
-      applyProgressUI(Math.min(99, Math.floor(v)));
-    } else if (elapsed < fill + hold) {
-      applyProgressUI(100);
-    } else {
-      applyProgressUI(100);
-      tearDown();
-    }
-  }
-
-  whenBodyReady(function () {
-    overlay = buildOverlay();
-    bodyPrevOverflow = document.body.style.overflow;
+    var el = document.createElement('div');
+    el.id = 'hpl';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-busy', 'true');
+    el.innerHTML =
+      '<div class="hpl__in"><div class="hpl__n"><span id="hpl-n">1</span>%</div>' +
+      '<p class="hpl__t">Loading</p></div>' +
+      '<div class="hpl__b"><div id="hpl-bf"></div></div>';
+    document.body.insertBefore(el, document.body.firstChild);
     document.body.style.overflow = 'hidden';
-    document.body.insertBefore(overlay, document.body.firstChild);
-    valueEl = overlay.querySelector('#hpl-loader-pct') || overlay.querySelector('.hpl__value');
-    barEl = overlay.querySelector('#hpl-loader-bar') || overlay.querySelector('.hpl__bar');
-    t0 = Date.now();
-    tickTimer = window.setInterval(tick, CONFIG.TICK_MS);
-    tick();
-    var maxMs = CONFIG.FILL_DURATION_MS + CONFIG.HOLD_AT_100_MS + CONFIG.FADE_MS + 2000;
-    safetyTimer = window.setTimeout(function () {
-      safetyTimer = 0;
-      if (!removed) tearDown();
-    }, maxMs);
-  });
+    var n = document.getElementById('hpl-n');
+    var b = document.getElementById('hpl-bf');
+    var t0 = Date.now();
+    function tick() {
+      var e = Date.now() - t0;
+      var r = Math.min(1, e / FILL);
+      var q = 1 - (1 - r) * (1 - r);
+      var v = Math.min(99, Math.floor(1 + q * 99));
+      if (r < 1) {
+        n.textContent = String(v);
+        b.style.width = v + '%';
+        requestAnimationFrame(tick);
+      } else {
+        n.textContent = '100';
+        b.style.width = '100%';
+        setTimeout(function () {
+          el.classList.add('is-done');
+          setTimeout(function () {
+            el.remove();
+            document.body.style.overflow = '';
+          }, FADE);
+        }, HOLD);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  init();
 })();

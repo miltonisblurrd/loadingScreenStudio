@@ -1,47 +1,24 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
-/**
- * Honest page loader — tweak via these variables
- * (scoped to #honest-page-loader so they don’t leak globally)
- */
-#honest-page-loader {
-  --hpl-bg: #fef5e3;
-  --hpl-percent: #003399;
-  --hpl-hint: #7a7a7a;
-  --hpl-bar-fill: #ff6601;
-  --hpl-bar-track: rgba(0, 51, 153, 0.08);
-  --hpl-font-percent: 'IBM Plex Sans', system-ui, sans-serif;
-  --hpl-font-hint: 'JetBrains Mono', ui-monospace, monospace;
-  --hpl-num-size: clamp(3rem, 12vw, 6rem);
-  --hpl-fade-ms: 400ms;
-  --hpl-bar-height: 13px;
-}
-
-#honest-page-loader {
+#hpl {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  min-height: 100%;
-  background: var(--hpl-bg);
-  color: var(--hpl-percent);
-  font-family: var(--hpl-font-percent);
+  background: #fef5e3;
+  color: #003399;
+  font-family: inherit, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   opacity: 1;
-  transition: opacity var(--hpl-fade-ms) ease-out;
+  transition: opacity 0.4s ease-out;
 }
 
-#honest-page-loader.is-done {
+#hpl.is-done {
   opacity: 0 !important;
   pointer-events: none;
 }
 
-#honest-page-loader .hpl__inner {
-  flex: 1 1 auto;
+#hpl .hpl__in {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -49,63 +26,44 @@
   gap: 1rem;
   text-align: right;
   padding: 1.5rem clamp(1rem, 4vw, 3rem) 20px;
-  width: 100%;
   box-sizing: border-box;
-  min-height: 0;
+  width: 100%;
 }
 
-#honest-page-loader .hpl__percent {
-  font-family: var(--hpl-font-percent);
-  font-size: var(--hpl-num-size);
+#hpl .hpl__n {
+  font-size: clamp(3rem, 12vw, 6rem);
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--hpl-percent);
 }
 
-#honest-page-loader .hpl__suffix {
-  font-size: 0.35em;
-  font-weight: 600;
-  opacity: 0.92;
-  margin-inline-start: 0.06em;
+#hpl .hpl__t {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 22px;
+  line-height: 32px;
+  color: #7a7a7a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-#honest-page-loader .hpl__bar-wrap {
+#hpl .hpl__b {
   width: 100%;
-  height: var(--hpl-bar-height);
+  height: 13px;
   flex-shrink: 0;
-  border-radius: 0;
-  background: var(--hpl-bar-track);
-  overflow: hidden;
+  background: rgba(0, 51, 153, 0.08);
 }
 
-#honest-page-loader .hpl__bar {
+#hpl .hpl__b div {
+  display: block;
   height: 100%;
-  width: 0%;
-  border-radius: 0;
-  background: var(--hpl-bar-fill);
-  transform-origin: left center;
+  width: 0;
+  background: #ff6601;
   transition: width 120ms linear;
 }
 
-#honest-page-loader .hpl__hint {
-  margin: 0;
-  max-width: 36rem;
-  font-family: var(--hpl-font-hint);
-  font-size: 22px;
-  line-height: 32px;
-  font-weight: 400;
-  color: var(--hpl-hint);
-  letter-spacing: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #honest-page-loader {
-    transition: none;
-  }
-
-  #honest-page-loader .hpl__bar {
+  #hpl {
     transition: none;
   }
 }

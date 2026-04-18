@@ -1,54 +1,29 @@
 <!--
-  Honest page loader — paste this entire block into Webflow:
-  Site settings → Custom code → Head code
-
-  Keep loader.css / loader.js in sync when editing locally; this file bundles both.
+  Home loader — paste into Webflow: Site settings → Custom code → Head code
+  Root id is #hpl (slim bundle). Edit loader.css / loader.js locally, then refresh this file.
 -->
 <style>
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
-/**
- * Honest page loader — tweak via these variables
- * (scoped to #honest-page-loader so they don’t leak globally)
- */
-#honest-page-loader {
-  --hpl-bg: #fef5e3;
-  --hpl-percent: #003399;
-  --hpl-hint: #7a7a7a;
-  --hpl-bar-fill: #ff6601;
-  --hpl-bar-track: rgba(0, 51, 153, 0.08);
-  --hpl-font-percent: 'IBM Plex Sans', system-ui, sans-serif;
-  --hpl-font-hint: 'JetBrains Mono', ui-monospace, monospace;
-  --hpl-num-size: clamp(3rem, 12vw, 6rem);
-  --hpl-fade-ms: 400ms;
-  --hpl-bar-height: 13px;
-}
-
-#honest-page-loader {
+#hpl {
   position: fixed;
   inset: 0;
   z-index: 2147483000;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 0;
-  min-height: 100%;
-  background: var(--hpl-bg);
-  color: var(--hpl-percent);
-  font-family: var(--hpl-font-percent);
+  background: #fef5e3;
+  color: #003399;
+  font-family: inherit, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   opacity: 1;
-  transition: opacity var(--hpl-fade-ms) ease-out;
+  transition: opacity 0.4s ease-out;
 }
 
-#honest-page-loader.is-done {
+#hpl.is-done {
   opacity: 0 !important;
   pointer-events: none;
 }
 
-#honest-page-loader .hpl__inner {
-  flex: 1 1 auto;
+#hpl .hpl__in {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -56,245 +31,102 @@
   gap: 1rem;
   text-align: right;
   padding: 1.5rem clamp(1rem, 4vw, 3rem) 20px;
-  width: 100%;
   box-sizing: border-box;
-  min-height: 0;
+  width: 100%;
 }
 
-#honest-page-loader .hpl__percent {
-  font-family: var(--hpl-font-percent);
-  font-size: var(--hpl-num-size);
+#hpl .hpl__n {
+  font-size: clamp(3rem, 12vw, 6rem);
   font-weight: 600;
   letter-spacing: -0.03em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  color: var(--hpl-percent);
 }
 
-#honest-page-loader .hpl__suffix {
-  font-size: 0.35em;
-  font-weight: 600;
-  opacity: 0.92;
-  margin-inline-start: 0.06em;
+#hpl .hpl__t {
+  margin: 0;
+  max-width: 36rem;
+  font-size: 22px;
+  line-height: 32px;
+  color: #7a7a7a;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-#honest-page-loader .hpl__bar-wrap {
+#hpl .hpl__b {
   width: 100%;
-  height: var(--hpl-bar-height);
+  height: 13px;
   flex-shrink: 0;
-  border-radius: 0;
-  background: var(--hpl-bar-track);
-  overflow: hidden;
+  background: rgba(0, 51, 153, 0.08);
 }
 
-#honest-page-loader .hpl__bar {
+#hpl .hpl__b div {
+  display: block;
   height: 100%;
-  width: 0%;
-  border-radius: 0;
-  background: var(--hpl-bar-fill);
-  transform-origin: left center;
+  width: 0;
+  background: #ff6601;
   transition: width 120ms linear;
 }
 
-#honest-page-loader .hpl__hint {
-  margin: 0;
-  max-width: 36rem;
-  font-family: var(--hpl-font-hint);
-  font-size: 22px;
-  line-height: 32px;
-  font-weight: 400;
-  color: var(--hpl-hint);
-  letter-spacing: 0;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #honest-page-loader {
-    transition: none;
-  }
-
-  #honest-page-loader .hpl__bar {
+  #hpl {
     transition: none;
   }
 }
+
 </style>
 <script>
-/**
- * Simple loader: bar + % go to 100%, then fade out. Uses setInterval (reliable on Webflow).
- */
 (function () {
-  'use strict';
+  if (window.__HPL__) return;
+  window.__HPL__ = 1;
+  var pl = ((location.pathname || '/').replace(/\/+$/, '') || '/').toLowerCase();
+  if (pl !== '/' && pl !== '/index.html') return;
 
-  var CONFIG = {
-    FILL_DURATION_MS: 1800,
-    HOLD_AT_100_MS: 250,
-    FADE_MS: 400,
-    TICK_MS: 32,
-    RUN_ONLY_ON_HOME: true,
-    HOME_PATHNAMES: ['/', '/index.html'],
-  };
+  var FILL = 1800;
+  var HOLD = 250;
+  var FADE = 400;
 
-  function normalizePathname() {
-    var p = location.pathname || '/';
-    if (p !== '/' && p.length > 1 && p.slice(-1) === '/') {
-      p = p.slice(0, -1);
-    }
-    return p || '/';
-  }
-
-  function isHomePath() {
-    if (!CONFIG.RUN_ONLY_ON_HOME) return true;
-    var current = normalizePathname().toLowerCase();
-    var list = CONFIG.HOME_PATHNAMES;
-    for (var i = 0; i < list.length; i++) {
-      var allowed = list[i];
-      if (typeof allowed !== 'string') continue;
-      var a = allowed.charAt(0) === '/' ? allowed : '/' + allowed;
-      if (a !== '/' && a.length > 1 && a.slice(-1) === '/') {
-        a = a.slice(0, -1);
-      }
-      if (current === a.toLowerCase()) return true;
-    }
-    return false;
-  }
-
-  if (!isHomePath()) return;
-
-  /** One run per full page load (new navigation clears `window`). Blocks duplicate embeds / re-entry. */
-  if (window.__HPL_INIT__) return;
-  window.__HPL_INIT__ = true;
-
-  function buildOverlay() {
-    var root = document.createElement('div');
-    root.id = 'honest-page-loader';
-    root.setAttribute('role', 'status');
-    root.setAttribute('aria-busy', 'true');
-    root.innerHTML =
-      '<div class="hpl__inner">' +
-      '<div class="hpl__percent"><span class="hpl__value" id="hpl-loader-pct" aria-live="polite">1</span><span class="hpl__suffix">%</span></div>' +
-      '<p class="hpl__hint">Loading</p>' +
-      '</div>' +
-      '<div class="hpl__bar-wrap" aria-hidden="true"><div class="hpl__bar" id="hpl-loader-bar"></div></div>';
-    return root;
-  }
-
-  function whenBodyReady(fn) {
-    var fired = false;
-    var mo = null;
-    function cleanup() {
-      document.removeEventListener('DOMContentLoaded', onDC);
-      if (mo) {
-        try {
-          mo.disconnect();
-        } catch (e) {}
-        mo = null;
-      }
-    }
-    function run() {
-      if (fired || !document.body) return;
-      fired = true;
-      cleanup();
-      fn();
-    }
-    function onDC() {
-      run();
-    }
-    if (document.body) {
-      run();
+  function init() {
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', init);
       return;
     }
-    mo = new MutationObserver(function () {
-      if (document.body) run();
-    });
-    mo.observe(document.documentElement, { childList: true, subtree: true });
-    document.addEventListener('DOMContentLoaded', onDC, false);
-  }
-
-  var removed = false;
-  var tickTimer = 0;
-  var safetyTimer = 0;
-  var overlay;
-  var valueEl;
-  var barEl;
-  var bodyPrevOverflow = '';
-  var t0 = 0;
-
-  function applyProgressUI(n) {
-    var s = String(Math.max(0, Math.min(100, n)));
-    if (valueEl) valueEl.textContent = s;
-    if (barEl) barEl.style.width = s + '%';
-  }
-
-  function tearDown() {
-    if (removed) return;
-    removed = true;
-    if (tickTimer) {
-      window.clearInterval(tickTimer);
-      tickTimer = 0;
-    }
-    if (safetyTimer) {
-      window.clearTimeout(safetyTimer);
-      safetyTimer = 0;
-    }
-    if (!overlay || !overlay.parentNode) {
-      document.body.style.overflow = bodyPrevOverflow;
-      return;
-    }
-    var fade = CONFIG.FADE_MS + 'ms';
-    overlay.style.transitionProperty = 'opacity';
-    overlay.style.transitionDuration = fade;
-    overlay.style.transitionTimingFunction = 'ease-out';
-    overlay.classList.add('is-done');
-    window.requestAnimationFrame(function () {
-      window.requestAnimationFrame(function () {
-        if (overlay && overlay.parentNode) {
-          overlay.style.opacity = '0';
-        }
-      });
-    });
-    window.setTimeout(function () {
-      if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
-      document.body.style.overflow = bodyPrevOverflow;
-    }, CONFIG.FADE_MS + 80);
-  }
-
-  function easeOutQuad(t) {
-    return 1 - (1 - t) * (1 - t);
-  }
-
-  function tick() {
-    if (removed) return;
-    var elapsed = Date.now() - t0;
-    var fill = CONFIG.FILL_DURATION_MS;
-    var hold = CONFIG.HOLD_AT_100_MS;
-
-    if (elapsed < fill) {
-      var p = easeOutQuad(elapsed / fill);
-      var v = 1 + p * 99;
-      applyProgressUI(Math.min(99, Math.floor(v)));
-    } else if (elapsed < fill + hold) {
-      applyProgressUI(100);
-    } else {
-      applyProgressUI(100);
-      tearDown();
-    }
-  }
-
-  whenBodyReady(function () {
-    overlay = buildOverlay();
-    bodyPrevOverflow = document.body.style.overflow;
+    var el = document.createElement('div');
+    el.id = 'hpl';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-busy', 'true');
+    el.innerHTML =
+      '<div class="hpl__in"><div class="hpl__n"><span id="hpl-n">1</span>%</div>' +
+      '<p class="hpl__t">Loading</p></div>' +
+      '<div class="hpl__b"><div id="hpl-bf"></div></div>';
+    document.body.insertBefore(el, document.body.firstChild);
     document.body.style.overflow = 'hidden';
-    document.body.insertBefore(overlay, document.body.firstChild);
-    valueEl = overlay.querySelector('#hpl-loader-pct') || overlay.querySelector('.hpl__value');
-    barEl = overlay.querySelector('#hpl-loader-bar') || overlay.querySelector('.hpl__bar');
-    t0 = Date.now();
-    tickTimer = window.setInterval(tick, CONFIG.TICK_MS);
-    tick();
-    var maxMs = CONFIG.FILL_DURATION_MS + CONFIG.HOLD_AT_100_MS + CONFIG.FADE_MS + 2000;
-    safetyTimer = window.setTimeout(function () {
-      safetyTimer = 0;
-      if (!removed) tearDown();
-    }, maxMs);
-  });
+    var n = document.getElementById('hpl-n');
+    var b = document.getElementById('hpl-bf');
+    var t0 = Date.now();
+    function tick() {
+      var e = Date.now() - t0;
+      var r = Math.min(1, e / FILL);
+      var q = 1 - (1 - r) * (1 - r);
+      var v = Math.min(99, Math.floor(1 + q * 99));
+      if (r < 1) {
+        n.textContent = String(v);
+        b.style.width = v + '%';
+        requestAnimationFrame(tick);
+      } else {
+        n.textContent = '100';
+        b.style.width = '100%';
+        setTimeout(function () {
+          el.classList.add('is-done');
+          setTimeout(function () {
+            el.remove();
+            document.body.style.overflow = '';
+          }, FADE);
+        }, HOLD);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  init();
 })();
 
 </script>

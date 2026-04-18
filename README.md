@@ -1,54 +1,41 @@
 # Home page loader (Webflow)
 
-Full-screen overlay: the **% and bar animate to 100%** over a fixed time, **hold briefly**, then **fade out**. No real loading detection yet (easy to add later).
+Tiny full-screen overlay (`#hpl`): **% + bar ease to 100%** over **~1.8s**, **short hold**, **fade out**. No Google Fonts — uses **Webflow’s body font** (`inherit` + system fallbacks) so it doesn’t add a font request.
 
 ## Install
 
-### Option A — Paste bundle (recommended)
+### Option A — Paste bundle
 
 1. **Site settings → Custom code → Head code**
 2. Paste all of [`loader.html`](loader.html) (`<style>` + `<script>`)
 3. **Publish**
 
-### Option B — Load from GitHub via jsDelivr (auto-updates from `main`)
-
-After you push this repo, Webflow **Head** can load the files from the CDN (same code as `main`):
-
-**CSS (put above the script):**
+### Option B — jsDelivr (tracks `main`)
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miltonisblurrd/loadingScreenStudio@main/loader.css" />
-```
-
-**JS:**
-
-```html
 <script src="https://cdn.jsdelivr.net/gh/miltonisblurrd/loadingScreenStudio@main/loader.js"></script>
 ```
 
-- **JS-only URL:** `https://cdn.jsdelivr.net/gh/miltonisblurrd/loadingScreenStudio@main/loader.js`
-- **Raw GitHub (fallback):** `https://raw.githubusercontent.com/miltonisblurrd/loadingScreenStudio/main/loader.js`
+Purge cache after a push: `https://purge.jsdelivr.net/gh/miltonisblurrd/loadingScreenStudio@main/loader.js`
 
-jsDelivr may cache briefly; after a push, open  
-`https://purge.jsdelivr.net/gh/miltonisblurrd/loadingScreenStudio@main/loader.js`  
-once in a browser to purge the JS file (same path for `loader.css` if needed).
+Turn off Webflow’s **Page preloader** if you use it.
 
-Turn off Webflow’s built-in **Page preloader** if you use it.
+## Tuning (`loader.js` top)
 
-## Homepage only
+| Variable | Default | Role |
+|----------|---------|------|
+| `FILL` | `1800` | ms to animate 1% → 100% |
+| `HOLD` | `250` | ms to stay on 100% before fade |
+| `FADE` | `400` | ms fade; match CSS `transition` on `#hpl` if you change it |
 
-Default: only runs when the path is in `HOME_PATHNAMES` (`'/'`, `'/index.html'`). Edit `RUN_ONLY_ON_HOME` / `HOME_PATHNAMES` in [`loader.js`](loader.js) or in the pasted script.
+Home-only: path must be `/` or `/index.html` (trailing slashes stripped). Edit the `if (p !== '/' ...)` line to allow more paths or remove the check to run on every page.
 
-## `CONFIG` (`loader.js`)
+## Singleton
 
-| Key | Default | Role |
-|-----|---------|------|
-| `FILL_DURATION_MS` | `1800` | How long the bar takes to reach 100%. |
-| `HOLD_AT_100_MS` | `250` | How long to stay on 100% before fading. |
-| `FADE_MS` | `400` | Match `--hpl-fade-ms` in CSS. |
+`window.__HPL__` prevents double init on one page load. Full refresh clears it.
 
 ## Files
 
-- [`loader.html`](loader.html) — paste into Webflow
-- [`loader.css`](loader.css) — styles
-- [`loader.js`](loader.js) — script (rebuild `loader.html` `<script>` after edits)
+- [`loader.html`](loader.html) — Webflow paste bundle
+- [`loader.css`](loader.css) / [`loader.js`](loader.js) — split + CDN targets
