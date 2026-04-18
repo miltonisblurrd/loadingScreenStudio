@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Honest loader — home (demo)</title>
+    <link rel="stylesheet" href="loader.css" />
+    <script src="loader.js"></script>
+  </head>
+  <body>
+    <main style="padding: 2rem; max-width: 48rem">
+      <h1>Demo home</h1>
+      <p>
+        The overlay should cover this until assets finish. Path is <code>/</code> so
+        <code>RUN_ONLY_ON_HOME</code> allows the loader.
+      </p>
+      <p><a href="other.html">Go to other.html</a> — loader is gated off there.</p>
+      <!-- A few remote images so progress moves on a real connection -->
+      <img src="https://picsum.photos/seed/one/800/600" alt="" width="400" height="300" loading="eager" />
+      <img src="https://picsum.photos/seed/two/800/600" alt="" width="400" height="300" loading="eager" />
+      <img src="https://picsum.photos/seed/three/800/600" alt="" width="400" height="300" loading="eager" />
+    </main>
+  </body>
+</html>

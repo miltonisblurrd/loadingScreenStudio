@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Other page — no loader</title>
+    <link rel="stylesheet" href="loader.css" />
+    <script src="loader.js"></script>
+  </head>
+  <body>
+    <main style="padding: 2rem">
+      <h1>Non-home demo</h1>
+      <p>
+        Path is <code>/other.html</code>, not in <code>HOME_PATHNAMES</code>, so the honest loader
+        should <strong>not</strong> run (no overlay, no scroll lock).
+      </p>
+      <p><a href="/">Back to home</a></p>
+    </main>
+  </body>
+</html>
